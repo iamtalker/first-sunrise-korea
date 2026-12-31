@@ -33,6 +33,7 @@ td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-
 tr.on td { font-weight: 700; color: var(--hot); }
 @media (max-width: 640px) { .stage { grid-template-columns: 1fr; } .stage > div { order: -1; } }
 </style>
+<style>.more{margin:40px 0 0}@media print{.more{display:none!important}}</style>
 </head>
 <body>
 <main>
@@ -66,6 +67,7 @@ tr.on td { font-weight: 700; color: var(--hot); }
 <h2>어떻게 계산했나요</h2>
 <p>해의 가운데가 지평선 50분(0.83도) 아래에 올 때를 해돋이로 보았습니다. 한국천문연구원이 쓰는 기준과 같습니다. 천문연이 발표한 2027년 1월 1일의 아홉 곳 시각과 분까지 모두 같고, 천문 계산 라이브러리 ephem과는 2초 안에서 같습니다. '육지'는 다리로 이어진 섬을 뺀 본토이고, 바닷가는 해발 0m로 보았습니다.</p>
 <p class="soft">바닷가 선은 통계청 SGIS의 행정동 경계(공공누리 제1유형)를 가공한 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>(CC BY 4.0), 봉우리는 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>(ODbL)의 자료입니다. 고성 현내의 그 바닷가에 들어갈 수 있는지는 확인하지 않았습니다. 천문연 발표 시각은 <a href="https://mobile.newsis.com/view/NISX20261228_0003925808">뉴시스 기사</a>에서 옮겼습니다. 전문가 검토는 받지 않았습니다. <a href="https://github.com/iamtalker/first-sunrise-korea">코드</a></p>
+<p class="more"><a href="https://iamtalker.github.io/small-curiosities/" style="color:inherit">궁금해서 끝까지 해 본 다른 것들</a></p>
 </main>
 <script src="sun.js"></script>
 <script>
