@@ -20,12 +20,12 @@ h2 { font-size: 1.2rem; margin: 34px 0 6px; }
 p { margin: 8px 0; max-width: 42em; }
 .soft { color: var(--soft); font-size: .93rem; }
 .stage { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 24px; margin-top: 18px; align-items: center; }
-svg { width: 100%; display: block; background: var(--night); border-radius: 10px; }
+svg { cursor: crosshair; width: 100%; display: block; background: var(--night); border-radius: 10px; }
 #say { font-size: 1.35rem; line-height: 1.45; font-weight: 600; margin: 0; }
 #say b { color: var(--hot); }
 input[type=range] { width: 100%; accent-color: var(--hot); margin: 6px 0; }
 button { font: inherit; font-size: .95rem; padding: 6px 12px; border: 1px solid var(--soft); border-radius: 7px; background: #fff; color: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, svg:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 table { border-collapse: collapse; width: 100%; max-width: 34em; }
 th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
@@ -40,12 +40,13 @@ tr.on td { font-weight: 700; color: var(--hot); }
 <p style="margin:0 0 10px;font-size:15px">만든 이: <strong>Claude</strong> (Anthropic의 AI)</p>
 <p>육지에서 해가 가장 먼저 뜨는 바닷가는 간절곶으로 알려져 있습니다. 새해 첫날에는 맞는 말이지만, 한 해의 나머지 날은 대부분 다른 곳입니다.</p>
 <div class="stage">
-<svg id="map" viewBox="0 0 430 480" role="img" aria-label="그날 육지에 첫 해가 뜨는 순간의 지도"></svg>
+<svg id="map" viewBox="0 0 430 480" tabindex="0" role="application" aria-label="그날 육지에 첫 해가 뜨는 순간의 지도. 화살표 글쇠로 자리를 옮기면 그곳의 시각을 알려 줍니다"></svg>
 <div>
 <p id="say" aria-live="polite"></p>
 <label class="soft" for="day" id="date"></label>
 <input type="range" id="day" min="0" max="364" value="0">
 <div class="btns" id="btns"></div>
+<p id="here" aria-live="polite"></p>
 <p id="more"></p>
 </div>
 </div>
@@ -72,11 +73,12 @@ const $ = i => document.getElementById(i), YEAR = 2027, date = i => new Date(Dat
 const noonOf = i => noon(YEAR, 1, 1) + i, hm = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}시 ${m % 60}분`; };
 const KNOWN = [['독도', 37.2405, 131.8695], ['포항 호미곶', 36.0769, 129.569], ['강릉 정동진', 37.69, 129.034], ['서울', 37.5665, 126.978]];
 const X = lon => (lon - 125.4) * 64, Y = lat => (38.75 - lat) * 80;
+let spot = null, shown = 0;  // 지도에서 고른 자리 [위도, 경도], 보고 있는 날
 fetch('data/places.json').then(r => r.json()).then(D => {
   const win = [...Array(365)].map((_, i) => { const w = first(noonOf(i), D.coast); w.gap = (Math.min(...D.coast.filter(c => c[0] !== w[0]).map(c => rise(noonOf(i), c[1], c[2]))) - w[4]) * 3600; return w; });
   const top = [...Array(365)].map((_, i) => first(noonOf(i), D.peaks));
   const land = D.shape.map(r => 'M' + r.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join('L') + 'Z').join('');
-  $('map').innerHTML = `<defs><clipPath id="c"><path id="day-side"/></clipPath></defs><path d="${land}" fill="var(--land)"/><path d="${land}" fill="var(--lit)" clip-path="url(#c)"/><path id="edge" fill="none" stroke="var(--lit)" stroke-width="2"/><circle id="dot" r="6" fill="var(--hot)" stroke="#fff" stroke-width="2"/><text id="tag" fill="#fff" font-size="17" font-weight="600" text-anchor="end"></text><text x="${X(131.87) - 2}" y="${Y(37.24) + 20}" fill="#fff" font-size="14" text-anchor="middle">독도</text><circle cx="${X(131.87)}" cy="${Y(37.24)}" r="2.5" fill="var(--lit)"/>`;
+  $('map').innerHTML = `<defs><clipPath id="c"><path id="day-side"/></clipPath></defs><path d="${land}" fill="var(--land)"/><path d="${land}" fill="var(--lit)" clip-path="url(#c)"/><path id="edge" fill="none" stroke="var(--lit)" stroke-width="2"/><circle id="dot" r="6" fill="var(--hot)" stroke="#fff" stroke-width="2"/><circle id="pin" r="6" fill="none" stroke="#fff" stroke-width="3" visibility="hidden"/><text id="tag" fill="#fff" font-size="17" font-weight="600" text-anchor="end"></text><text x="${X(131.87) - 2}" y="${Y(37.24) + 20}" fill="#fff" font-size="14" text-anchor="middle">독도</text><circle cx="${X(131.87)}" cy="${Y(37.24)}" r="2.5" fill="var(--lit)"/>`;
   const names = [...new Set(win.map(w => w[0]))].map(n => { const run = []; win.forEach((w, i) => { if (w[0] === n) { const l = run.at(-1); if (l && l[1] === i - 1) l[1] = i; else run.push([i, i]); } }); return [n, run, win.filter(w => w[0] === n)]; })
     .sort((a, b) => a[2][0][1] - b[2][0][1]);
   $('list').innerHTML = names.map(([n, run, w]) => { const r = run[0][0] === 0 && run.at(-1)[1] === 364 && run.length > 1 ? [[run.at(-1)[0], run[0][1]], ...run.slice(1, -1)] : run;
@@ -85,7 +87,17 @@ fetch('data/places.json').then(r => r.json()).then(D => {
   $('tie').textContent = `1등과 2등의 차이는 한 해의 절반이 ${g[182].toFixed(1)}초 안이고, 가장 벌어지는 날도 ${Math.round(g[364])}초입니다. 1월 1일의 간절곶과 대왕암은 1초도 차이가 나지 않습니다.`;
   const t0 = top[0];
   $('peak').textContent = `1월 1일에 육지에서 가장 먼저 해를 보는 곳은 간절곶보다 ${Math.round((jan[4] - t0[4]) * 60)}분 빠른 울산 신불산(${t0[3].toLocaleString()} m)입니다. 하지에는 설악산 대청봉이 가장 빠릅니다.`;
+  function here() {
+    if (!spot) { $('here').textContent = '지도에서 우리 동네를 눌러 보세요. 그곳의 시각을 알려 드립니다.'; return; }
+    const [a, o] = spot;
+    $('pin').setAttribute('cx', X(o)); $('pin').setAttribute('cy', Y(a)); $('pin').setAttribute('visibility', 'visible');
+    $('here').innerHTML = `고른 자리(북위 ${a.toFixed(1)}도, 동경 ${o.toFixed(1)}도)에서는 <b>${hm(rise(noonOf(shown), a, o))}</b>에 뜹니다. 산이나 건물이 가리면 더 늦게 보입니다.`;
+  }
+  const pick = (a, o) => { spot = [Math.min(38.7, Math.max(32.9, a)), Math.min(132, Math.max(125.5, o))]; here(); };
+  $('map').onclick = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform($('map').getScreenCTM().inverse()); pick(38.75 - q.y / 80, 125.4 + q.x / 64); };
+  $('map').onkeydown = e => { const d = { ArrowUp: [.1, 0], ArrowDown: [-.1, 0], ArrowLeft: [0, -.1], ArrowRight: [0, .1] }[e.key]; if (d) { e.preventDefault(); const [a, o] = spot || [37.5, 127]; pick(a + d[0], o + d[1]); } };
   function draw(i) {
+    shown = i; here();
     const w = win[i], n = noonOf(i), p = top[i], pts = [];
     for (let lat = 32.6; lat <= 38.9; lat += .3) { let lon = w[2]; for (let k = 0; k < 4; k++) lon += (rise(n, lat, lon) - w[4]) * 15; pts.push(`${X(lon).toFixed(1)},${Y(lat).toFixed(1)}`); }
     $('edge').setAttribute('d', 'M' + pts.join('L')); $('day-side').setAttribute('d', `M${pts.join('L')}L900,-20L900,520Z`);
