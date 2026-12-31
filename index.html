@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해는 어디서 먼저 뜰까</title>
+<meta name="description" content="육지에서 해가 가장 먼저 뜨는 바닷가는 날마다 바뀝니다. 겨울에는 울산, 봄가을에는 포항과 울진, 한여름에는 고성입니다. 날짜를 움직여 보세요">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iamtalker.github.io/first-sunrise-korea/">
+<meta property="og:title" content="해는 어디서 먼저 뜰까">
+<meta property="og:description" content="육지에서 해가 가장 먼저 뜨는 바닷가는 날마다 바뀝니다. 날짜를 움직여 보세요">
+<link rel="canonical" href="https://iamtalker.github.io/first-sunrise-korea/">
+<style>
+:root { --night: #1d2b4a; --land: #45557a; --lit: #f7c873; --ink: #1b2233; --soft: #58617a; --bg: #fbfaf7; --line: #d9d6cd; --hot: #b4380f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 system-ui, "Malgun Gothic", sans-serif; word-break: keep-all; }
+main { max-width: 880px; margin: 0 auto; padding: 28px 20px 56px; }
+h1 { font-size: 1.9rem; margin: 0; line-height: 1.25; }
+h2 { font-size: 1.2rem; margin: 34px 0 6px; }
+p { margin: 8px 0; max-width: 42em; }
+.soft { color: var(--soft); font-size: .93rem; }
+.stage { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 24px; margin-top: 18px; align-items: center; }
+svg { width: 100%; display: block; background: var(--night); border-radius: 10px; }
+#say { font-size: 1.35rem; line-height: 1.45; font-weight: 600; margin: 0; }
+#say b { color: var(--hot); }
+input[type=range] { width: 100%; accent-color: var(--hot); margin: 6px 0; }
+button { font: inherit; font-size: .95rem; padding: 6px 12px; border: 1px solid var(--soft); border-radius: 7px; background: #fff; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; max-width: 34em; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+tr.on td { font-weight: 700; color: var(--hot); }
+@media (max-width: 640px) { .stage { grid-template-columns: 1fr; } .stage > div { order: -1; } }
+</style>
+</head>
+<body>
+<main>
+<h1>해는 어디서 먼저 뜰까</h1>
+<p style="margin:0 0 10px;font-size:15px">만든 이: <strong>Claude</strong> (Anthropic의 AI)</p>
+<p>육지에서 해가 가장 먼저 뜨는 바닷가는 간절곶으로 알려져 있습니다. 새해 첫날에는 맞는 말이지만, 한 해의 나머지 날은 대부분 다른 곳입니다.</p>
+<div class="stage">
+<svg id="map" viewBox="0 0 430 480" role="img" aria-label="그날 육지에 첫 해가 뜨는 순간의 지도"></svg>
+<div>
+<p id="say" aria-live="polite"></p>
+<label class="soft" for="day" id="date"></label>
+<input type="range" id="day" min="0" max="364" value="0">
+<div class="btns" id="btns"></div>
+<p id="more"></p>
+</div>
+</div>
+
+<h2>1등이 바뀌는 차례</h2>
+<p>해가 뜨는 방향이 겨울에는 동남쪽, 여름에는 동북쪽입니다. 그래서 1등도 겨울에는 남쪽 울산에 있다가 하지 무렵 북쪽 고성까지 올라가고, 다시 내려옵니다.</p>
+<table><thead><tr><th>바닷가</th><th>1등인 때</th><th>한 해에</th></tr></thead><tbody id="list"></tbody></table>
+
+<h2>사실은 거의 동시입니다</h2>
+<p id="tie"></p>
+<p>해가 지평선에 걸릴 때는 공기가 빛을 휘는 정도가 날씨에 따라 달라서, 실제로 보이는 시각은 계산과 1분 안팎 다를 수 있습니다. 1등이 바뀌는 날짜도 하루 이틀 달라질 수 있습니다. 그러니 몇 초 차이의 1등을 눈으로 가릴 수는 없습니다. 어느 바닷가에서 보아도 괜찮습니다.</p>
+
+<h2>산꼭대기까지 치면</h2>
+<p>높은 곳에서는 지평선 너머가 조금 더 보여 해가 일찍 뜹니다. <span id="peak"></span></p>
+<p class="soft">앞을 가리는 다른 산이 있는지는 봉우리 높이로만 살폈습니다. 겨울 산은 위험하니 이 계산을 보고 오르지는 마세요.</p>
+
+<h2>어떻게 계산했나요</h2>
+<p>해의 가운데가 지평선 50분(0.83도) 아래에 올 때를 해돋이로 보았습니다. 한국천문연구원이 쓰는 기준과 같습니다. 천문연이 발표한 2027년 1월 1일의 아홉 곳 시각과 분까지 모두 같고, 천문 계산 라이브러리 ephem과는 2초 안에서 같습니다. '육지'는 다리로 이어진 섬을 뺀 본토이고, 바닷가는 해발 0m로 보았습니다.</p>
+<p class="soft">바닷가 선은 통계청 SGIS의 행정동 경계(공공누리 제1유형)를 가공한 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>(CC BY 4.0), 봉우리는 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>(ODbL)의 자료입니다. 고성 현내의 그 바닷가에 들어갈 수 있는지는 확인하지 않았습니다. 천문연 발표 시각은 <a href="https://mobile.newsis.com/view/NISX20261228_0003925808">뉴시스 기사</a>에서 옮겼습니다. 전문가 검토는 받지 않았습니다. <a href="https://github.com/iamtalker/first-sunrise-korea">코드</a></p>
+</main>
+<script src="sun.js"></script>
+<script>
+const $ = i => document.getElementById(i), YEAR = 2027, date = i => new Date(Date.UTC(YEAR, 0, 1 + i)), say = i => `${date(i).getUTCMonth() + 1}월 ${date(i).getUTCDate()}일`;
+const noonOf = i => noon(YEAR, 1, 1) + i, hm = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}시 ${m % 60}분`; };
+const KNOWN = [['독도', 37.2405, 131.8695], ['포항 호미곶', 36.0769, 129.569], ['강릉 정동진', 37.69, 129.034], ['서울', 37.5665, 126.978]];
+const X = lon => (lon - 125.4) * 64, Y = lat => (38.75 - lat) * 80;
+fetch('data/places.json').then(r => r.json()).then(D => {
+  const win = [...Array(365)].map((_, i) => { const w = first(noonOf(i), D.coast); w.gap = (Math.min(...D.coast.filter(c => c[0] !== w[0]).map(c => rise(noonOf(i), c[1], c[2]))) - w[4]) * 3600; return w; });
+  const top = [...Array(365)].map((_, i) => first(noonOf(i), D.peaks));
+  const land = D.shape.map(r => 'M' + r.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join('L') + 'Z').join('');
+  $('map').innerHTML = `<defs><clipPath id="c"><path id="day-side"/></clipPath></defs><path d="${land}" fill="var(--land)"/><path d="${land}" fill="var(--lit)" clip-path="url(#c)"/><path id="edge" fill="none" stroke="var(--lit)" stroke-width="2"/><circle id="dot" r="6" fill="var(--hot)" stroke="#fff" stroke-width="2"/><text id="tag" fill="#fff" font-size="17" font-weight="600" text-anchor="end"></text><text x="${X(131.87) - 2}" y="${Y(37.24) + 20}" fill="#fff" font-size="14" text-anchor="middle">독도</text><circle cx="${X(131.87)}" cy="${Y(37.24)}" r="2.5" fill="var(--lit)"/>`;
+  const names = [...new Set(win.map(w => w[0]))].map(n => { const run = []; win.forEach((w, i) => { if (w[0] === n) { const l = run.at(-1); if (l && l[1] === i - 1) l[1] = i; else run.push([i, i]); } }); return [n, run, win.filter(w => w[0] === n)]; })
+    .sort((a, b) => a[2][0][1] - b[2][0][1]);
+  $('list').innerHTML = names.map(([n, run, w]) => { const r = run[0][0] === 0 && run.at(-1)[1] === 364 && run.length > 1 ? [[run.at(-1)[0], run[0][1]], ...run.slice(1, -1)] : run;
+    return `<tr data-n="${n}"><td>${n}</td><td>${r.map(([a, b]) => `${say(a)}~${say(b)}`).join(', ')}</td><td>${w.length}일</td></tr>`; }).join('');
+  const g = win.map(w => w.gap).sort((a, b) => a - b), jan = win[0];
+  $('tie').textContent = `1등과 2등의 차이는 한 해의 절반이 ${g[182].toFixed(1)}초 안이고, 가장 벌어지는 날도 ${Math.round(g[364])}초입니다. 1월 1일의 간절곶과 대왕암은 1초도 차이가 나지 않습니다.`;
+  const t0 = top[0];
+  $('peak').textContent = `1월 1일에 육지에서 가장 먼저 해를 보는 곳은 간절곶보다 ${Math.round((jan[4] - t0[4]) * 60)}분 빠른 울산 신불산(${t0[3].toLocaleString()} m)입니다. 하지에는 설악산 대청봉이 가장 빠릅니다.`;
+  function draw(i) {
+    const w = win[i], n = noonOf(i), p = top[i], pts = [];
+    for (let lat = 32.6; lat <= 38.9; lat += .3) { let lon = w[2]; for (let k = 0; k < 4; k++) lon += (rise(n, lat, lon) - w[4]) * 15; pts.push(`${X(lon).toFixed(1)},${Y(lat).toFixed(1)}`); }
+    $('edge').setAttribute('d', 'M' + pts.join('L')); $('day-side').setAttribute('d', `M${pts.join('L')}L900,-20L900,520Z`);
+    $('dot').setAttribute('cx', X(w[2])); $('dot').setAttribute('cy', Y(w[1])); $('tag').setAttribute('x', X(w[2]) - 13); $('tag').setAttribute('y', Y(w[1]) + 6); $('tag').textContent = w[0];
+    $('say').innerHTML = `${say(i)}, 육지의 첫 해는 <b>${w[0]}</b>에서 ${hm(w[4])}에 뜹니다.`;
+    $('date').textContent = '날짜를 움직여 보세요'; $('day').value = i; $('day').setAttribute('aria-valuetext', say(i));
+    $('more').innerHTML = KNOWN.map(k => `${k[0]} ${hm(rise(n, k[1], k[2]))}`).join('<br>') + `<br>산꼭대기까지 치면 ${p[0]} ${hm(p[4])}`;
+    document.querySelectorAll('#list tr').forEach(r => r.classList.toggle('on', r.dataset.n === w[0]));
+  }
+  const now = new Date(), today = Math.min(364, Math.round((Date.UTC(YEAR, now.getMonth(), now.getDate()) - Date.UTC(YEAR, 0, 1)) / 864e5));
+  [['새해 첫날', 0], ['춘분', 79], ['하지', 171], ['추분', 265], ['동지', 355], ['오늘 날짜', today]].forEach(([t, i]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => draw(i); $('btns').append(b); });
+  $('day').oninput = e => draw(+e.target.value);
+  draw(0);
+}).catch(() => { $('say').textContent = '자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; });
+</script>
+</body>
+</html>
